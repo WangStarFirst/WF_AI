@@ -13,6 +13,7 @@
 # Everything is downloaded and validated in a temp dir first. On any failure
 # the target is left untouched and the script exits non-zero.
 set -euo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/../../../shared/python.sh"
 
 UPSTREAM_URL="${WF_UPSTREAM_URL:-https://github.com/mattpocock/skills}"
 TARGET="" PLAN=0 OVERWRITE="" SIDECAR=""
@@ -41,7 +42,7 @@ MANIFEST="$WORK/up/.claude-plugin/plugin.json"
   || { echo "ERROR: upstream layout changed (plugin.json or LICENSE missing); nothing was changed" >&2; exit 1; }
 
 # skill paths listed by the upstream plugin manifest
-mapfile -t PATHS < <(python3 -I -c '
+mapfile -t PATHS < <(run_python -c '
 import json, sys
 for p in json.load(open(sys.argv[1]))["skills"]:
     print(p)' "$MANIFEST")
@@ -99,7 +100,7 @@ for m in "${MOVES[@]}"; do
 done
 
 # record the upstream version in README.md between markers
-python3 -I - "$TARGET/README.md" "$UPSTREAM_URL" "$SHA" "$(date +%F)" <<'PY'
+run_python - "$TARGET/README.md" "$UPSTREAM_URL" "$SHA" "$(date +%F)" <<'PY'
 import re, sys
 path, url, sha, day = sys.argv[1:5]
 start, end = "<!-- wf-upstream:start -->", "<!-- wf-upstream:end -->"
@@ -115,7 +116,7 @@ if start in text and end in text:
     text = re.sub(re.escape(start) + r".*?" + re.escape(end), block, text, flags=re.S)
 else:
     text = text.rstrip("\n") + "\n\n" + block + "\n"
-open(path, "w", encoding="utf-8").write(text)
+open(path, "w", encoding="utf-8", newline="\n").write(text)
 PY
 
 echo "sha	$SHA"

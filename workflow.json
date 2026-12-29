@@ -117,7 +117,8 @@
       "steps": [
         { "kind": "ask", "text": "依 signals 判斷專案類型並確認(可多選、可跳過)" },
         { "kind": "action", "text": "clone 類型的來源 repo 到暫存目錄" },
-        { "kind": "ask", "text": "有模板且專案是空的:詢問是否下載模板並合併" },
+        { "kind": "ask", "text": "有模板且專案是空的:詢問是否下載模板" },
+        { "kind": "action", "text": "用 get-template.sh 複製最新發佈版的起始專案,合併衝突,執行模板的檢查" },
         { "kind": "ask", "text": "每個分類一題,勾選習慣" },
         { "kind": "action", "text": "寫進 CLAUDE.md 的 ## 開發習慣,連結的檔案複製到 docs/habits/" }
       ],

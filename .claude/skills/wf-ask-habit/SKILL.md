@@ -23,15 +23,19 @@ description: "依 brief 判斷專案類型,從 habits.json 的來源讀取該類
 
 ## 3. 下載模板
 
-只在 `template: true` 且 Target project 尚無程式碼(Unity 看 `Assets/` 是否存在)時執行;否則略過。
+只在類型有模板(`template: true`)且 Target project 尚無程式碼(Unity 看 `Assets/` 是否存在)時執行;否則略過。
 
-先用 **ask** 確認「下載模板(建議)/ 不下載」。下載時把暫存目錄複製到 Target project,**排除**:`.git`、`.claude/skills/`、`skills-lock.json`、`habitsPath` 指的檔案、`docs/habits/`。已存在的檔案:
+1. 用 **ask** 確認「下載模板(建議)/ 不下載」。
+2. 執行 `bash <此 skill 目錄>/get-template.sh --type <類型> --target <Target project>`。它拿最新的發佈版,只複製專案還沒有的檔案,並輸出版本與衝突。使用者要試用測試版時加 `--tag <tag>`。執行失敗時專案沒有被改動:把原因告訴使用者,從第 4 步繼續。
+3. 逐一處理輸出的 `conflict`,模板的版本在 `merge` 目錄:
+   - `CLAUDE.md`:以模板版本為主,原有內容中模板沒有的段落接在後面;同名段落用 **ask** 問要留哪份。
+   - `.gitignore`、`.gitattributes`:逐行聯集,原有的在前、模板的在後(後面的規則優先)。
+   - 其他:用 **ask** 問覆蓋或保留。
 
-- `CLAUDE.md`:以模板版本為主,原有內容中模板沒有的段落接在後面;同名段落用 **ask** 問要留哪份。
-- `.gitignore`、`.gitattributes`:逐行聯集。
-- 其他:用 **ask** 問覆蓋或保留。
+   處理完刪除 `cleanup` 目錄。
+4. 在 Target project 以背景執行類型的 `templateCheck`(PowerShell 指令;第一次要安裝套件和匯入,約需幾分鐘),同時進行第 4 步。
 
-完成條件:模板已複製,或使用者選擇不下載/條件不符而略過。
+完成條件:模板已複製、沒有未處理的衝突,`templateCheck` 已經開始;或使用者選擇不下載/條件不符/腳本失敗而略過。
 
 ## 4. 勾選習慣
 
@@ -48,6 +52,6 @@ description: "依 brief 判斷專案類型,從 habits.json 的來源讀取該類
 - 文字型:`### 名稱` + 原文。
 - 連結型:把檔案複製到 `docs/habits/`,寫 `### 名稱` + 一句摘要 + 連結。
 
-已有 `## 開發習慣` 時依「產出已存在」處理(沿用時改為合併新勾選的項目)。最後刪除暫存目錄。
+已有 `## 開發習慣` 時依「產出已存在」處理(沿用時改為合併新勾選的項目)。最後刪除第 2 步的暫存目錄,並等 `templateCheck` 結束。
 
-完成條件:`CLAUDE.md` 有 `## 開發習慣` 段落,連結的檔案都存在;已回報加入的習慣清單。
+完成條件:`CLAUDE.md` 有 `## 開發習慣` 段落,連結的檔案都存在;已回報加入的習慣清單、模板的版本,以及 `templateCheck` 通過或它說的原因。

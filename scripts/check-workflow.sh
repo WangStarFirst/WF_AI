@@ -4,7 +4,8 @@
 #   scripts/check-workflow.sh --fix  把 workflow.json 同步嵌入 docs/index.html
 set -euo pipefail
 cd "$(dirname "$0")/.."
-exec python3 -I - "$@" <<'PY'
+. shared/python.sh
+run_python - "$@" <<'PY'
 import json, re, sys, pathlib
 
 root = pathlib.Path(".")
@@ -64,6 +65,8 @@ for i, h in enumerate(habits.get("types", []), 1):
     for k, t in need.items():
         if not isinstance(h.get(k), t):
             errors.append(f"habits.json 第 {i} 筆: {k} 缺少或型別錯誤")
+    if h.get("template") and not (isinstance(h.get("templatePath"), str) and isinstance(h.get("templateExclude"), list) and isinstance(h.get("templateCheck"), str)):
+        errors.append(f"habits.json 第 {i} 筆: 有模板時需要 templatePath、templateExclude、templateCheck")
     if h.get("type") in seen: errors.append(f"habits.json: type {h.get('type')} 重複")
     seen.add(h.get("type"))
 

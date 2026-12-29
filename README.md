@@ -17,6 +17,8 @@
 
 不確定下一步該做什麼時，執行 `/wf-help`。
 
+需要 Git 和 Python 3.7 以上。Unity 模板另外需要 Git LFS、Unity Hub 與 Unity CLI。
+
 ## Skills
 
 完整流程圖、各 skill 的步驟與產出見 [docs/index.html](./docs/index.html)。

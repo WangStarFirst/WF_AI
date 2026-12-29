@@ -1,6 +1,6 @@
 {
   "name": "wf-toolbox",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "WF 工作流:以 mattpocock/skills 為基礎,引導你從設定、設計到實作完成一個專案。",
   "author": {
     "name": "WangStarFirst"
